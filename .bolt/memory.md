@@ -2,31 +2,29 @@
 
 ## Product intent & audience
 
-- Civic Copilot: government scheme eligibility/finder app; users check eligibility, browse schemes, manage profiles.
-- Existing vite-react app; primary audience is Indian users across many Indian language communities (15 target languages). Feature focus: per-user multilingual support.
-- User is credit-conscious: values minimal changes, reuse of existing code, honest status reporting over claiming completion.
+- Multilingual eligibility-checker app (Vite + React) targeting Indian users: eligibility form → results/report flow with progress steps.
+- Four active languages: English, Hindi, Marathi, Urdu (Urdu implies RTL support needs).
 
 ## Brand personality & voice
 
-- Trustworthy, transparent, civic-service tone; prefers honest status reports (e.g., marking languages PARTIAL/English-only) over overclaiming.
+- Supportive, plain-language tone; "good-news" / "no-match" messaging for results.
+- Date and step progress localized ("Step 2 of 5", calendar formats per language).
 
 ## Visual design & UX direction
 
-- Header hosts a native-script language dropdown (native name shown per language, e.g., हिन्दी, اردو); must work on desktop and mobile.
-- Urdu switches layout to right-to-left automatically.
-- English is the default fallback; untranslated languages display a labeled English fallback in the menu rather than broken text.
+- Progress indicator on the form (step count + percent complete).
+- Results panel with summary counts, filter buttons, and a category dropdown; disclaimer footer.
+- Per-language possessive/name formatting kept language-neutral to ease translation.
 
 ## Decisions, constraints & rationale
 
-- Existing language scaffolding reused: language provider mounted, header selector functional; dictionaries pattern of translation files per language.
-- 4 languages have full dictionaries (English, Hindi, Marathi, Urdu); 11 exist only as menu labels marked "Interface in English": Telugu, Kannada, Tamil, Bengali, Gujarati, Malayalam, Punjabi, Odia, Assamese, Sanskrit, Kashmiri.
-- Guest language preference stored locally; signed-in users' preference persisted to Supabase user profile (per-account isolation); restore on login, guests never write to auth preference.
-- App has no AI assistant — eligibility is rule-based, so AI-response translation is not applicable.
-- Build and type checks pass; no browser/runtime testing has been done (persistence and RTL verified at code/database level only).
+- Custom lightweight i18n: single translation function with placeholder interpolation; per-language dictionaries (~80 phrases each) rather than an i18n library.
+- Dictionary edits anchored to unique neighboring lines to avoid ambiguity in shared text.
+- Shared/duplicate anchor text between Hindi and Marathi blocks handled by using unique preceding lines.
+- Localized dates render per selected language's calendar format.
 
 ## Open questions & assumptions
 
-- Whether to generate the 11 missing full dictionaries (large credit expense) or ship with 4 working languages and honest fallback labels — awaiting user decision.
-- Untranslated screens still English-only: StepForm, ResultsPanel, SchemeSearch, Dashboard, ForgotPassword, PrivacyNotice.
-- RTL rendering and preference persistence not yet visually/runtime verified in a browser.
-- Whether Supabase profile schema changes (if any) were needed for the preference field should be confirmed if profile storage is revisited.
+- Urdu RTL layout on the form and results screens is unverified in a real browser.
+- Actual language-switching UX untested; type check, lint, and production build pass.
+- Marathi income label was corrected — other languages may have similar minor inaccuracies worth reviewing.

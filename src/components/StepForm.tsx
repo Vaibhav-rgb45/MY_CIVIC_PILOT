@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ArrowRight, ArrowLeft, CheckCircle, User, Banknote, Home, Users, Star } from 'lucide-react';
 import type { UserProfile, FormStep } from '../types';
+import { useLanguage } from '../lib/language';
+import type { TranslationKey } from '../lib/i18n/dictionaries';
 
 interface StepFormProps {
   onSubmit: (profile: UserProfile) => void;
@@ -39,11 +41,11 @@ const defaultProfile: UserProfile = {
 };
 
 const steps = [
-  { number: 1 as FormStep, label: 'Personal', icon: User },
-  { number: 2 as FormStep, label: 'Livelihood', icon: Banknote },
-  { number: 3 as FormStep, label: 'Housing', icon: Home },
-  { number: 4 as FormStep, label: 'Social', icon: Users },
-  { number: 5 as FormStep, label: 'Special', icon: Star },
+  { number: 1 as FormStep, labelKey: 'form.stepPersonal' as TranslationKey, icon: User },
+  { number: 2 as FormStep, labelKey: 'form.stepLivelihood' as TranslationKey, icon: Banknote },
+  { number: 3 as FormStep, labelKey: 'form.stepHousing' as TranslationKey, icon: Home },
+  { number: 4 as FormStep, labelKey: 'form.stepSocial' as TranslationKey, icon: Users },
+  { number: 5 as FormStep, labelKey: 'form.stepSpecial' as TranslationKey, icon: Star },
 ];
 
 interface FieldProps {
@@ -90,6 +92,7 @@ function Toggle({ value, onChange, label }: ToggleProps) {
 }
 
 export default function StepForm({ onSubmit }: StepFormProps) {
+  const { t } = useLanguage();
   const [step, setStep] = useState<FormStep>(1);
   const [profile, setProfile] = useState<UserProfile>(defaultProfile);
 
@@ -105,17 +108,17 @@ export default function StepForm({ onSubmit }: StepFormProps) {
       case 1:
         return (
           <div className="space-y-5">
-            <Field label="Full Name">
+            <Field label={t('form.fullName')}>
               <input
                 type="text"
                 value={profile.name}
                 onChange={(e) => update('name', e.target.value)}
-                placeholder="e.g. Ramesh Kumar"
+                placeholder={t('form.namePlaceholder')}
                 className={inputClass}
               />
             </Field>
             <div className="grid grid-cols-2 gap-4">
-              <Field label="Age">
+              <Field label={t('form.age')}>
                 <input
                   type="number"
                   value={profile.age}
@@ -125,15 +128,15 @@ export default function StepForm({ onSubmit }: StepFormProps) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Gender">
+              <Field label={t('form.gender')}>
                 <select value={profile.gender} onChange={(e) => update('gender', e.target.value as UserProfile['gender'])} className={selectClass}>
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                  <option value="other">Other</option>
+                  <option value="male">{t('form.male')}</option>
+                  <option value="female">{t('form.female')}</option>
+                  <option value="other">{t('form.other')}</option>
                 </select>
               </Field>
             </div>
-            <Field label="State of Residence">
+            <Field label={t('form.state')}>
               <select value={profile.state} onChange={(e) => update('state', e.target.value)} className={selectClass}>
                 {INDIAN_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
@@ -144,20 +147,20 @@ export default function StepForm({ onSubmit }: StepFormProps) {
       case 2:
         return (
           <div className="space-y-5">
-            <Field label="Primary Occupation">
+            <Field label={t('form.occupation')}>
               <select value={profile.occupation} onChange={(e) => update('occupation', e.target.value as UserProfile['occupation'])} className={selectClass}>
-                <option value="farmer">Farmer</option>
-                <option value="daily-wage">Daily Wage Labourer</option>
-                <option value="self-employed">Self-Employed</option>
-                <option value="salaried-private">Private Sector Employee</option>
-                <option value="salaried-government">Government Employee</option>
-                <option value="unemployed">Unemployed</option>
-                <option value="student">Student</option>
-                <option value="homemaker">Homemaker</option>
-                <option value="retired">Retired</option>
+                <option value="farmer">{t('form.occFarmer')}</option>
+                <option value="daily-wage">{t('form.occDailyWage')}</option>
+                <option value="self-employed">{t('form.occSelfEmployed')}</option>
+                <option value="salaried-private">{t('form.occSalariedPrivate')}</option>
+                <option value="salaried-government">{t('form.occSalariedGovt')}</option>
+                <option value="unemployed">{t('form.occUnemployed')}</option>
+                <option value="student">{t('form.occStudent')}</option>
+                <option value="homemaker">{t('form.occHomemaker')}</option>
+                <option value="retired">{t('form.occRetired')}</option>
               </select>
             </Field>
-            <Field label="Annual Household Income (₹)">
+            <Field label={t('form.income')}>
               <input
                 type="number"
                 value={profile.annualIncome}
@@ -167,11 +170,11 @@ export default function StepForm({ onSubmit }: StepFormProps) {
                 className={inputClass}
               />
             </Field>
-            <Field label="Do you own a business?">
-              <Toggle value={profile.hasBusiness} onChange={(v) => update('hasBusiness', v)} label="Yes, I run a small business" />
+            <Field label={t('form.hasBusiness')}>
+              <Toggle value={profile.hasBusiness} onChange={(v) => update('hasBusiness', v)} label={t('form.yesBusiness')} />
             </Field>
-            <Field label="Are you an income tax payer?">
-              <Toggle value={profile.isIncomeTaxPayer} onChange={(v) => update('isIncomeTaxPayer', v)} label="Yes, I file income tax returns" />
+            <Field label={t('form.taxPayer')}>
+              <Toggle value={profile.isIncomeTaxPayer} onChange={(v) => update('isIncomeTaxPayer', v)} label={t('form.yesTax')} />
             </Field>
           </div>
         );
@@ -179,7 +182,7 @@ export default function StepForm({ onSubmit }: StepFormProps) {
       case 3:
         return (
           <div className="space-y-5">
-            <Field label="Area of Residence">
+            <Field label={t('form.area')}>
               <div className="grid grid-cols-2 gap-3">
                 {(['rural', 'urban'] as const).map((loc) => (
                   <button
@@ -192,17 +195,17 @@ export default function StepForm({ onSubmit }: StepFormProps) {
                         : 'border-slate-200 text-slate-600 hover:border-slate-300'
                     }`}
                   >
-                    {loc === 'rural' ? 'Rural' : 'Urban'}
+                    {loc === 'rural' ? t('form.rural') : t('form.urban')}
                   </button>
                 ))}
               </div>
             </Field>
-            <Field label="Current Housing Status">
+            <Field label={t('form.housingStatus')}>
               <div className="space-y-2">
                 {[
-                  { value: 'pucca', label: 'Pucca house' },
-                  { value: 'kutcha', label: 'Kutcha house' },
-                  { value: 'no-house', label: 'No house' },
+                  { value: 'pucca', label: t('form.pucca') },
+                  { value: 'kutcha', label: t('form.kutcha') },
+                  { value: 'no-house', label: t('form.noHouse') },
                 ].map((opt) => (
                   <button
                     key={opt.value}
@@ -219,7 +222,7 @@ export default function StepForm({ onSubmit }: StepFormProps) {
                 ))}
               </div>
             </Field>
-            <Field label="Family Members">
+            <Field label={t('form.familyMembers')}>
               <input
                 type="number"
                 value={profile.familySize}
@@ -235,7 +238,7 @@ export default function StepForm({ onSubmit }: StepFormProps) {
       case 4:
         return (
           <div className="space-y-5">
-            <Field label="Caste Category">
+            <Field label={t('form.casteCategory')}>
               <div className="grid grid-cols-2 gap-3">
                 {(['general', 'OBC', 'SC', 'ST'] as const).map((cat) => (
                   <button
@@ -253,14 +256,14 @@ export default function StepForm({ onSubmit }: StepFormProps) {
                 ))}
               </div>
             </Field>
-            <Field label="Do you have a bank account?">
-              <Toggle value={profile.hasBankAccount} onChange={(v) => update('hasBankAccount', v)} label="Yes, I have a bank account" />
+            <Field label={t('form.hasBank')}>
+              <Toggle value={profile.hasBankAccount} onChange={(v) => update('hasBankAccount', v)} label={t('form.yesBank')} />
             </Field>
-            <Field label="Do you have a disability?">
-              <Toggle value={profile.hasDisability} onChange={(v) => update('hasDisability', v)} label="Yes, I have a documented disability" />
+            <Field label={t('form.hasDisability')}>
+              <Toggle value={profile.hasDisability} onChange={(v) => update('hasDisability', v)} label={t('form.yesDisability')} />
             </Field>
-            <Field label="SECC-2011 Listed?">
-              <Toggle value={profile.seccListed} onChange={(v) => update('seccListed', v)} label="Yes, my household is in SECC-2011" />
+            <Field label={t('form.secc')}>
+              <Toggle value={profile.seccListed} onChange={(v) => update('seccListed', v)} label={t('form.yesSecc')} />
             </Field>
           </div>
         );
@@ -270,19 +273,19 @@ export default function StepForm({ onSubmit }: StepFormProps) {
           <div className="space-y-5">
             {profile.gender === 'female' && (
               <>
-                <Field label="Maternity Status">
+                <Field label={t('form.maternity')}>
                   <div className="space-y-2">
-                    <Toggle value={profile.isPregnant} onChange={(v) => { update('isPregnant', v); if (v) update('isLactatingMother', false); }} label="I am currently pregnant" />
-                    <Toggle value={profile.isLactatingMother} onChange={(v) => { update('isLactatingMother', v); if (v) update('isPregnant', false); }} label="I am a lactating mother" />
+                    <Toggle value={profile.isPregnant} onChange={(v) => { update('isPregnant', v); if (v) update('isLactatingMother', false); }} label={t('form.pregnant')} />
+                    <Toggle value={profile.isLactatingMother} onChange={(v) => { update('isLactatingMother', v); if (v) update('isPregnant', false); }} label={t('form.lactating')} />
                   </div>
                 </Field>
               </>
             )}
-            <Field label="Do you have a girl child below 10?">
-              <Toggle value={profile.hasGirlChild} onChange={(v) => update('hasGirlChild', v)} label="Yes, I have a daughter under 10" />
+            <Field label={t('form.girlChild')}>
+              <Toggle value={profile.hasGirlChild} onChange={(v) => update('hasGirlChild', v)} label={t('form.yesGirlChild')} />
               {profile.hasGirlChild && (
                 <div className="mt-3">
-                  <label className="text-xs font-semibold text-slate-600 block mb-1.5">Girl child age (years)</label>
+                  <label className="text-xs font-semibold text-slate-600 block mb-1.5">{t('form.girlChildAge')}</label>
                   <input
                     type="number"
                     value={profile.girlChildAge}
@@ -294,11 +297,11 @@ export default function StepForm({ onSubmit }: StepFormProps) {
                 </div>
               )}
             </Field>
-            <Field label="Do you own farm land?">
-              <Toggle value={profile.hasFarmLand} onChange={(v) => update('hasFarmLand', v)} label="Yes, I own or cultivate farm land" />
+            <Field label={t('form.farmLand')}>
+              <Toggle value={profile.hasFarmLand} onChange={(v) => update('hasFarmLand', v)} label={t('form.yesFarm')} />
               {profile.hasFarmLand && (
                 <div className="mt-3">
-                  <label className="text-xs font-semibold text-slate-600 block mb-1.5">Land area (acres)</label>
+                  <label className="text-xs font-semibold text-slate-600 block mb-1.5">{t('form.landArea')}</label>
                   <input
                     type="number"
                     value={profile.landAreaAcres}
@@ -330,8 +333,8 @@ export default function StepForm({ onSubmit }: StepFormProps) {
       <div className="max-w-lg mx-auto">
         <div className="mb-8">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-sm font-semibold text-slate-600">Step {step} of {steps.length}</span>
-            <span className="text-sm text-slate-400">{Math.round(progressPercent)}% complete</span>
+            <span className="text-sm font-semibold text-slate-600">{t('form.step', { step, total: steps.length })}</span>
+            <span className="text-sm text-slate-400">{t('form.percentComplete', { percent: Math.round(progressPercent) })}</span>
           </div>
           <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
             <div
@@ -340,7 +343,7 @@ export default function StepForm({ onSubmit }: StepFormProps) {
             />
           </div>
           <div className="flex justify-between mt-3">
-            {steps.map(({ number, label, icon: Icon }) => (
+            {steps.map(({ number, labelKey, icon: Icon }) => (
               <div key={number} className={`flex flex-col items-center gap-1 ${number <= step ? 'opacity-100' : 'opacity-40'}`}>
                 <div className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
                   number < step ? 'bg-blue-600' : number === step ? 'bg-blue-600 ring-4 ring-blue-200' : 'bg-slate-200'
@@ -350,7 +353,7 @@ export default function StepForm({ onSubmit }: StepFormProps) {
                     : <Icon className={`w-3.5 h-3.5 ${number === step ? 'text-white' : 'text-slate-400'}`} />
                   }
                 </div>
-                <span className={`text-[10px] font-medium hidden sm:block ${number === step ? 'text-blue-700' : 'text-slate-400'}`}>{label}</span>
+                <span className={`text-[10px] font-medium hidden sm:block ${number === step ? 'text-blue-700' : 'text-slate-400'}`}>{t(labelKey)}</span>
               </div>
             ))}
           </div>
@@ -359,15 +362,15 @@ export default function StepForm({ onSubmit }: StepFormProps) {
         <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
           <div className="bg-gradient-to-r from-blue-700 to-blue-600 px-6 py-5">
             <h2 className="text-white font-bold text-xl">
-              {['Personal Details', 'Livelihood & Income', 'Housing & Location', 'Social Profile', 'Special Conditions'][step - 1]}
+              {[t('form.personalTitle'), t('form.livelihoodTitle'), t('form.housingTitle'), t('form.socialTitle'), t('form.specialTitle')][step - 1]}
             </h2>
             <p className="text-blue-200 text-sm mt-1">
               {[
-                'Tell us about yourself',
-                'Your work and financial situation',
-                'Where and how you live',
-                'Your social background',
-                'Any additional conditions',
+                t('form.personalSub'),
+                t('form.livelihoodSub'),
+                t('form.housingSub'),
+                t('form.socialSub'),
+                t('form.specialSub'),
               ][step - 1]}
             </p>
           </div>
@@ -383,7 +386,7 @@ export default function StepForm({ onSubmit }: StepFormProps) {
               className="flex items-center gap-2 text-slate-500 hover:text-slate-800 disabled:opacity-30 disabled:cursor-not-allowed font-medium text-sm transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              Previous
+              {t('form.previous')}
             </button>
 
             {step < steps.length ? (
@@ -392,7 +395,7 @@ export default function StepForm({ onSubmit }: StepFormProps) {
                 disabled={!canProceed()}
                 className="flex items-center gap-2 bg-blue-700 hover:bg-blue-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold px-6 py-3 rounded-xl transition-all"
               >
-                Next Step
+                {t('form.nextStep')}
                 <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
@@ -401,14 +404,14 @@ export default function StepForm({ onSubmit }: StepFormProps) {
                 className="flex items-center gap-2 bg-green-700 hover:bg-green-800 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-lg shadow-green-700/20"
               >
                 <CheckCircle className="w-4 h-4" />
-                Check Eligibility
+                {t('form.checkEligibility')}
               </button>
             )}
           </div>
         </div>
 
         <p className="text-center text-xs text-slate-400 mt-5">
-          Your data is processed locally and not stored.
+          {t('form.localNote')}
         </p>
       </div>
     </div>

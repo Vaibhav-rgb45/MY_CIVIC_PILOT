@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, XCircle, RefreshCw, Filter, Download } from 'lucide-react';
 import SchemeCard from './SchemeCard';
+import { useLanguage } from '../lib/language';
 import type { EligibilityResult, UserProfile } from '../types';
 
 interface ResultsPanelProps {
@@ -12,6 +13,7 @@ interface ResultsPanelProps {
 type FilterMode = 'all' | 'eligible' | 'partial';
 
 export default function ResultsPanel({ results, profile, onRestart }: ResultsPanelProps) {
+  const { t, language } = useLanguage();
   const [filter, setFilter] = useState<FilterMode>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
 
@@ -62,10 +64,15 @@ export default function ResultsPanel({ results, profile, onRestart }: ResultsPan
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
               <h1 className="text-2xl font-extrabold text-slate-900">
-                {profile.name ? `${profile.name}'s` : 'Your'} Eligibility Report
+                {profile.name
+                  ? t('results.title', { name: profile.name })
+                  : t('results.titleGuest')}
               </h1>
               <p className="text-slate-500 text-sm mt-1">
-                Based on your profile in {profile.state} · {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+                {t('results.profileIn', {
+                  state: profile.state,
+                  date: new Date().toLocaleDateString(language === 'en' ? 'en-IN' : language, { day: 'numeric', month: 'long', year: 'numeric' }),
+                })}
               </p>
             </div>
             <div className="flex gap-2">
@@ -74,14 +81,14 @@ export default function ResultsPanel({ results, profile, onRestart }: ResultsPan
                 className="flex items-center gap-2 text-sm font-semibold text-slate-600 border-2 border-slate-200 hover:border-slate-400 px-4 py-2 rounded-xl transition-all"
               >
                 <Download className="w-4 h-4" />
-                Export
+                {t('results.export')}
               </button>
               <button
                 onClick={onRestart}
                 className="flex items-center gap-2 text-sm font-semibold text-blue-700 border-2 border-blue-200 hover:border-blue-400 px-4 py-2 rounded-xl transition-all"
               >
                 <RefreshCw className="w-4 h-4" />
-                Retake
+                {t('results.retake')}
               </button>
             </div>
           </div>
@@ -90,15 +97,15 @@ export default function ResultsPanel({ results, profile, onRestart }: ResultsPan
           <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-100">
             <div className="text-center">
               <div className="text-3xl font-black text-green-700">{eligible.length}</div>
-              <div className="text-xs text-slate-500 mt-1 font-medium">Eligible Schemes</div>
+              <div className="text-xs text-slate-500 mt-1 font-medium">{t('results.eligibleCount')}</div>
             </div>
             <div className="text-center border-x border-slate-100">
               <div className="text-3xl font-black text-amber-600">{partial.length}</div>
-              <div className="text-xs text-slate-500 mt-1 font-medium">Partial Match</div>
+              <div className="text-xs text-slate-500 mt-1 font-medium">{t('results.partialCount')}</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-black text-slate-400">{results.length}</div>
-              <div className="text-xs text-slate-500 mt-1 font-medium">Total Checked</div>
+              <div className="text-xs text-slate-500 mt-1 font-medium">{t('results.totalChecked')}</div>
             </div>
           </div>
 
@@ -107,10 +114,10 @@ export default function ResultsPanel({ results, profile, onRestart }: ResultsPan
               <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
               <div>
                 <div className="text-sm font-bold text-green-800">
-                  Great news! You qualify for {eligible.length} government scheme{eligible.length > 1 ? 's' : ''}.
+                  {t('results.greatNews', { count: eligible.length })}
                 </div>
                 <div className="text-xs text-green-600 mt-0.5">
-                  Scroll down to see step-by-step application guides for each eligible scheme.
+                  {t('results.scrollGuide')}
                 </div>
               </div>
             </div>
@@ -120,10 +127,10 @@ export default function ResultsPanel({ results, profile, onRestart }: ResultsPan
               <XCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
               <div>
                 <div className="text-sm font-bold text-amber-800">
-                  No direct matches found, but {partial.length} schemes are partially matched.
+                  {t('results.noMatches', { count: partial.length })}
                 </div>
                 <div className="text-xs text-amber-600 mt-0.5">
-                  Review the partial matches below — some may still apply after local verification.
+                  {t('results.reviewPartial')}
                 </div>
               </div>
             </div>
@@ -142,7 +149,7 @@ export default function ResultsPanel({ results, profile, onRestart }: ResultsPan
                   filter === f ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
                 }`}
               >
-                {f === 'all' ? `All (${results.length})` : f === 'eligible' ? `Eligible (${eligible.length})` : `Partial (${partial.length})`}
+                {f === 'all' ? t('results.all', { count: results.length }) : f === 'eligible' ? t('results.eligibleFilter', { count: eligible.length }) : t('results.partialFilter', { count: partial.length })}
               </button>
             ))}
           </div>
@@ -152,7 +159,7 @@ export default function ResultsPanel({ results, profile, onRestart }: ResultsPan
             onChange={(e) => setCategoryFilter(e.target.value)}
             className="text-xs border-2 border-slate-200 rounded-xl px-3 py-2 font-semibold text-slate-600 bg-white focus:outline-none focus:border-blue-500 cursor-pointer"
           >
-            <option value="all">All Categories</option>
+            <option value="all">{t('results.allCategories')}</option>
             {categories.map((cat) => (
               <option key={cat} value={cat}>{cat}</option>
             ))}
@@ -164,7 +171,7 @@ export default function ResultsPanel({ results, profile, onRestart }: ResultsPan
           {filtered.length === 0 ? (
             <div className="text-center py-12 text-slate-400">
               <XCircle className="w-10 h-10 mx-auto mb-3 opacity-40" />
-              <p className="font-semibold">No schemes match the selected filters</p>
+              <p className="font-semibold">{t('results.noFilterMatch')}</p>
             </div>
           ) : (
             filtered.map((result, i) => (
@@ -175,8 +182,8 @@ export default function ResultsPanel({ results, profile, onRestart }: ResultsPan
 
         {/* Footer disclaimer */}
         <div className="mt-8 text-center text-xs text-slate-400 bg-white rounded-xl p-4 border border-slate-100">
-          <p className="font-semibold text-slate-500 mb-1">Important Disclaimer</p>
-          <p>This tool provides indicative eligibility only. Always verify with the official government portal or your nearest Common Service Centre (CSC). Eligibility rules may change; this data was last verified in October 2026.</p>
+          <p className="font-semibold text-slate-500 mb-1">{t('results.disclaimerTitle')}</p>
+          <p>{t('results.disclaimer')}</p>
         </div>
       </div>
     </div>

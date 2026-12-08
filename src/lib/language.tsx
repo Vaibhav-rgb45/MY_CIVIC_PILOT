@@ -9,7 +9,7 @@ interface LanguageContextValue {
   language: LanguageCode;
   dir: 'ltr' | 'rtl';
   setLanguage: (code: LanguageCode) => Promise<string | null>;
-  t: (key: TranslationKey) => string;
+  t: (key: TranslationKey, params?: Record<string, string | number>) => string;
 }
 
 const LanguageContext = createContext<LanguageContextValue | undefined>(undefined);
@@ -54,7 +54,18 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [user, updateProfile]);
 
   const dictionary = DICTIONARIES[language] ?? en;
-  const t = useCallback((key: TranslationKey) => dictionary[key], [dictionary]);
+  const t = useCallback(
+    (key: TranslationKey, params?: Record<string, string | number>) => {
+      let text: string = dictionary[key];
+      if (params) {
+        for (const [k, v] of Object.entries(params)) {
+          text = text.split(`{${k}}`).join(String(v));
+        }
+      }
+      return text;
+    },
+    [dictionary]
+  );
 
   const value = useMemo(
     () => ({ language, dir, setLanguage, t }),
