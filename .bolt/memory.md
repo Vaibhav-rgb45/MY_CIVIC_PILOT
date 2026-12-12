@@ -2,8 +2,9 @@
 
 ## Product intent & audience
 
-- Multilingual eligibility-checker app (Vite + React) targeting Indian users: eligibility form → results/report flow with progress steps.
+- Multilingual eligibility-checker app "Civic Copilot" (Vite + React) targeting Indian users: eligibility form → results/report flow with progress steps; additional screens include Hero, Dashboard, SchemeSearch, Header.
 - Four active languages: English, Hindi, Marathi, Urdu (Urdu implies RTL support needs).
+- Source code lives in a public GitHub repo (Vaibhav-rgb45/MY_CIVIC_PILOT); user cares about keeping secrets out of it.
 
 ## Brand personality & voice
 
@@ -19,9 +20,9 @@
 ## Decisions, constraints & rationale
 
 - Custom lightweight i18n: single translation function with placeholder interpolation; per-language dictionaries (~80 phrases each) rather than an i18n library.
-- Dictionary edits anchored to unique neighboring lines to avoid ambiguity in shared text.
-- Shared/duplicate anchor text between Hindi and Marathi blocks handled by using unique preceding lines.
+- Dictionary edits anchored to unique neighboring lines to avoid ambiguity in shared text (e.g., duplicate anchors between Hindi and Marathi).
 - Localized dates render per selected language's calendar format.
+- No secrets in the `.bolt` folder (only tool on/off flags); verified safe for public repo. User opted to keep repo public.
 
 ## Open questions & assumptions
 
