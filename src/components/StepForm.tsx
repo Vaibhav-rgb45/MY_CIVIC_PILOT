@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ArrowRight, ArrowLeft, CheckCircle, User, Banknote, Home, Users, Star } from 'lucide-react';
+import { ArrowRight, ArrowLeft, CheckCircle, User, Banknote, Home, Users, Star, Mic } from 'lucide-react';
 import type { UserProfile, FormStep } from '../types';
 import { useLanguage } from '../lib/language';
 import type { TranslationKey } from '../lib/i18n/dictionaries';
+import { useSpeechRecognition, extractSpokenNumber } from '../lib/useSpeechRecognition';
 
 interface StepFormProps {
   onSubmit: (profile: UserProfile) => void;
@@ -91,6 +92,33 @@ function Toggle({ value, onChange, label }: ToggleProps) {
   );
 }
 
+interface VoiceFieldProps {
+  onTranscript: (text: string) => void;
+  labelMic: string;
+  labelStop: string;
+}
+
+function VoiceField({ onTranscript, labelMic, labelStop }: VoiceFieldProps) {
+  const { language } = useLanguage();
+  const { listening, supported, start } = useSpeechRecognition(language, onTranscript);
+  if (!supported) return null;
+  return (
+    <button
+      type="button"
+      onClick={start}
+      title={listening ? labelStop : labelMic}
+      aria-label={listening ? labelStop : labelMic}
+      className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+        listening
+          ? 'bg-red-100 text-red-600 animate-pulse ring-2 ring-red-300'
+          : 'bg-slate-100 text-slate-500 hover:bg-blue-50 hover:text-blue-600'
+      }`}
+    >
+      <Mic className="w-4 h-4" />
+    </button>
+  );
+}
+
 export default function StepForm({ onSubmit }: StepFormProps) {
   const { t } = useLanguage();
   const [step, setStep] = useState<FormStep>(1);
@@ -109,24 +137,41 @@ export default function StepForm({ onSubmit }: StepFormProps) {
         return (
           <div className="space-y-5">
             <Field label={t('form.fullName')}>
-              <input
-                type="text"
-                value={profile.name}
-                onChange={(e) => update('name', e.target.value)}
-                placeholder={t('form.namePlaceholder')}
-                className={inputClass}
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={profile.name}
+                  onChange={(e) => update('name', e.target.value)}
+                  placeholder={t('form.namePlaceholder')}
+                  className={inputClass}
+                />
+                <VoiceField
+                  onTranscript={(text) => update('name', text)}
+                  labelMic={t('form.voiceInput')}
+                  labelStop={t('form.voiceListening')}
+                />
+              </div>
             </Field>
             <div className="grid grid-cols-2 gap-4">
               <Field label={t('form.age')}>
-                <input
-                  type="number"
-                  value={profile.age}
-                  onChange={(e) => update('age', parseInt(e.target.value) || 0)}
-                  min={10}
-                  max={100}
-                  className={inputClass}
-                />
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    value={profile.age}
+                    onChange={(e) => update('age', parseInt(e.target.value) || 0)}
+                    min={10}
+                    max={100}
+                    className={inputClass}
+                  />
+                  <VoiceField
+                    onTranscript={(text) => {
+                      const n = extractSpokenNumber(text);
+                      if (n !== null) update('age', n);
+                    }}
+                    labelMic={t('form.voiceInput')}
+                    labelStop={t('form.voiceListening')}
+                  />
+                </div>
               </Field>
               <Field label={t('form.gender')}>
                 <select value={profile.gender} onChange={(e) => update('gender', e.target.value as UserProfile['gender'])} className={selectClass}>
@@ -161,14 +206,24 @@ export default function StepForm({ onSubmit }: StepFormProps) {
               </select>
             </Field>
             <Field label={t('form.income')}>
-              <input
-                type="number"
-                value={profile.annualIncome}
-                onChange={(e) => update('annualIncome', parseInt(e.target.value) || 0)}
-                min={0}
-                step={10000}
-                className={inputClass}
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  value={profile.annualIncome}
+                  onChange={(e) => update('annualIncome', parseInt(e.target.value) || 0)}
+                  min={0}
+                  step={10000}
+                  className={inputClass}
+                />
+                <VoiceField
+                  onTranscript={(text) => {
+                    const n = extractSpokenNumber(text);
+                    if (n !== null) update('annualIncome', Math.round(n));
+                  }}
+                  labelMic={t('form.voiceInput')}
+                  labelStop={t('form.voiceListening')}
+                />
+              </div>
             </Field>
             <Field label={t('form.hasBusiness')}>
               <Toggle value={profile.hasBusiness} onChange={(v) => update('hasBusiness', v)} label={t('form.yesBusiness')} />
@@ -223,14 +278,24 @@ export default function StepForm({ onSubmit }: StepFormProps) {
               </div>
             </Field>
             <Field label={t('form.familyMembers')}>
-              <input
-                type="number"
-                value={profile.familySize}
-                onChange={(e) => update('familySize', parseInt(e.target.value) || 1)}
-                min={1}
-                max={20}
-                className={inputClass}
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  value={profile.familySize}
+                  onChange={(e) => update('familySize', parseInt(e.target.value) || 1)}
+                  min={1}
+                  max={20}
+                  className={inputClass}
+                />
+                <VoiceField
+                  onTranscript={(text) => {
+                    const n = extractSpokenNumber(text);
+                    if (n !== null) update('familySize', Math.round(n));
+                  }}
+                  labelMic={t('form.voiceInput')}
+                  labelStop={t('form.voiceListening')}
+                />
+              </div>
             </Field>
           </div>
         );
@@ -286,14 +351,24 @@ export default function StepForm({ onSubmit }: StepFormProps) {
               {profile.hasGirlChild && (
                 <div className="mt-3">
                   <label className="text-xs font-semibold text-slate-600 block mb-1.5">{t('form.girlChildAge')}</label>
-                  <input
-                    type="number"
-                    value={profile.girlChildAge}
-                    onChange={(e) => update('girlChildAge', parseInt(e.target.value) || 0)}
-                    min={0}
-                    max={10}
-                    className={inputClass}
-                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      value={profile.girlChildAge}
+                      onChange={(e) => update('girlChildAge', parseInt(e.target.value) || 0)}
+                      min={0}
+                      max={10}
+                      className={inputClass}
+                    />
+                    <VoiceField
+                      onTranscript={(text) => {
+                        const n = extractSpokenNumber(text);
+                        if (n !== null) update('girlChildAge', Math.round(n));
+                      }}
+                      labelMic={t('form.voiceInput')}
+                      labelStop={t('form.voiceListening')}
+                    />
+                  </div>
                 </div>
               )}
             </Field>
@@ -302,14 +377,24 @@ export default function StepForm({ onSubmit }: StepFormProps) {
               {profile.hasFarmLand && (
                 <div className="mt-3">
                   <label className="text-xs font-semibold text-slate-600 block mb-1.5">{t('form.landArea')}</label>
-                  <input
-                    type="number"
-                    value={profile.landAreaAcres}
-                    onChange={(e) => update('landAreaAcres', parseFloat(e.target.value) || 0)}
-                    min={0}
-                    step={0.5}
-                    className={inputClass}
-                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      value={profile.landAreaAcres}
+                      onChange={(e) => update('landAreaAcres', parseFloat(e.target.value) || 0)}
+                      min={0}
+                      step={0.5}
+                      className={inputClass}
+                    />
+                    <VoiceField
+                      onTranscript={(text) => {
+                        const n = extractSpokenNumber(text);
+                        if (n !== null) update('landAreaAcres', n);
+                      }}
+                      labelMic={t('form.voiceInput')}
+                      labelStop={t('form.voiceListening')}
+                    />
+                  </div>
                 </div>
               )}
             </Field>
