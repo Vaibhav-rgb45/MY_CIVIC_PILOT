@@ -12,6 +12,7 @@ import AuthPage from './components/AuthPage';
 import ForgotPassword from './components/ForgotPassword';
 import Dashboard from './components/Dashboard';
 import PrivacyNotice from './components/PrivacyNotice';
+import PilotChat from './components/PilotChat';
 import type { AppView, UserProfile, EligibilityResult, Scheme } from './types';
 
 export default function App() {
@@ -158,6 +159,8 @@ export default function App() {
         <Dashboard onBrowse={handleBrowse} onHome={handleHome} />
       )}
       {view === 'privacy' && <PrivacyNotice onBack={handleBack} />}
+
+      <PilotChat onNavigate={setViewScroll} />
 
       {/* Global footer */}
       <footer className="bg-slate-900 text-slate-400 text-center py-5 text-xs">
